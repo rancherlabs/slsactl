@@ -1,6 +1,6 @@
 module github.com/rancherlabs/slsactl
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/anchore/syft v1.57.2
