@@ -171,6 +171,12 @@ func getCertIdentity(imageName string) (string, error) {
 		return identity, nil
 	}
 
+	for _, p := range identityPatterns {
+		if p.re.MatchString(repo) {
+			return p.identity, nil
+		}
+	}
+
 	return fmt.Sprintf("^https://github.com/%s/.github/workflows/release.(yml|yaml)@refs/tags/%s$", repo, ref), nil
 }
 

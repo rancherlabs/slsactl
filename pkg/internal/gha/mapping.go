@@ -1,5 +1,7 @@
 package gha
 
+import "regexp"
+
 var (
 	archSuffixes = []string{
 		"-linux-amd64",
@@ -170,6 +172,19 @@ var (
 		"harvester/seeder":                                                "^https://github.com/harvester/seeder/.github/workflows/template-build.yml@refs/(heads/(main|v.*)|tags/prime-.*)$",
 		"harvester/vm-import-controller":                                  "^https://github.com/harvester/vm-import-controller/.github/workflows/template-build.yml@refs/(heads/(main|v.*)|tags/prime-.*)$",
 		"harvester/harvester":                                             "^https://github.com/harvester/harvester/.github/workflows/build-prime.yml@refs/(heads/(release-prime-|prime-)?v.*|tags/(prime-)?v.*)$",
+	}
+
+	// identityPatterns holds identities shared by all images whose repo
+	// name matches the regex. It is only consulted when there is no exact
+	// entry in identityOverride, and the first match wins.
+	identityPatterns = []struct {
+		re       *regexp.Regexp
+		identity string
+	}{
+		{
+			re:       regexp.MustCompile(`^rancher/mirrored-`),
+			identity: "^https://github.com/rancher/artifact-mirror/.github/workflows/sign-images.yml@refs/heads/master$",
+		},
 	}
 
 	// workflowRepository holds the GitHub repository that must start the
