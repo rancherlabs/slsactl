@@ -3,6 +3,7 @@ package appco
 import (
 	"context"
 	"crypto"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -14,7 +15,11 @@ import (
 )
 
 var (
-	appCoKey = "https://apps.rancher.io/ap-pubkey.pem"
+	appCoKeys = []string{
+		"https://apps.rancher.io/ap-pubkey.pem",
+		"https://apps.rancher.io/suse-rancher-addons-pubkey.pem",
+		"https://apps.rancher.io/suse-storage-pubkey.pem",
+	}
 
 	appCoRegistries = map[string]struct{}{
 		"dp.apps.rancher.io": {},
@@ -58,14 +63,26 @@ func (v *Verifier) Verify(ctx context.Context, image string) error {
 		return fmt.Errorf("%w %q", internal.ErrInvalidImage, image)
 	}
 
-	slog.DebugContext(ctx, "AppCo verification")
-	vc := verify.VerifyCommand{
-		KeyRef:        appCoKey,
-		CertRef:       appCoKey,
-		RekorURL:      options.DefaultRekorURL,
-		CheckClaims:   true,
-		HashAlgorithm: v.HashAlgorithm,
+	var errs []error
+	for _, key := range appCoKeys {
+		slog.DebugContext(ctx, "AppCo verification", "key", key)
+		vc := verify.VerifyCommand{
+			KeyRef:        key,
+			CertRef:       key,
+			RekorURL:      options.DefaultRekorURL,
+			CheckClaims:   true,
+			HashAlgorithm: v.HashAlgorithm,
+		}
+
+		err := v.UpstreamVerifier.Verify(ctx, vc, image)
+		if err == nil {
+			return nil
+		}
+		errs = append(errs, fmt.Errorf("key %s: %w", key, err))
+		if ctx.Err() != nil {
+			break
+		}
 	}
 
-	return v.UpstreamVerifier.Verify(ctx, vc, image)
+	return errors.Join(errs...)
 }
