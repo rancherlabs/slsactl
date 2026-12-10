@@ -55,7 +55,7 @@ func (v *Verifier) Matches(image string) bool {
 		return true
 	}
 
-	repo := c.RepositoryStr()
+	repo := internal.NormalizeRepo(c.RepositoryStr())
 	if _, ok := obs[repo]; ok {
 		return ok
 	}

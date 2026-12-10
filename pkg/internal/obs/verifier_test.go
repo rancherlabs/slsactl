@@ -27,6 +27,9 @@ func TestMatches(t *testing.T) {
 		hasRegistry bool
 	}{
 		{image: "rancher/elemental-operator", want: true},
+		{image: "rancher/authenticated/rancher/elemental-operator", want: true},
+		{image: "rancher/authenticated/rancher/mirrored-bci-busybox", want: true},
+		{image: "rancher/authenticated/rancher/rancher"},
 		{image: "rancher/seedimage-builder", want: true},
 		{image: "rancher/elemental-channel/sl-micro", want: true},
 		{image: "rancher/elemental-operator-crds-chart", want: true},
