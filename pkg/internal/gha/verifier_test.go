@@ -59,6 +59,30 @@ func TestCertificateIdentity(t *testing.T) {
 
 	tests := []certificateIdentityTest{
 		{
+			image: "registry.rancher.com/rancher/foobar:v1.0.0",
+			want:  "^https://github.com/rancher/foobar/.github/workflows/release.(yml|yaml)@refs/tags/v1.0.0$",
+		},
+		{
+			image: "registry.rancher.com/rancher/authenticated/rancher/foobar:v1.0.0",
+			want:  "^https://github.com/rancher/foobar/.github/workflows/release.(yml|yaml)@refs/tags/v1.0.0$",
+		},
+		{
+			image: "registry.rancher.com/rancher/authenticated/rancher/fleet-agent:v0.13.0",
+			want:  "^https://github.com/rancher/fleet/.github/workflows/release.(yml|yaml)@refs/tags/v0.13.0$",
+		},
+		{
+			image: "registry.rancher.com/rancher/authenticated/rancher/rancher-server:v2.12.0",
+			want:  "^https://github.com/rancher/rancher-prime/.github/workflows/(release|alpha-release|rc-release).yml@refs/tags/v",
+		},
+		{
+			image: "registry.rancher.com/rancher/authenticated/rancher/cluster-api-controller:v1.0.0",
+			want:  "^https://github.com/rancher/clusterapi-forks/.github/workflows/core.yaml@refs/heads/main$",
+		},
+		{
+			image: "registry.rancher.com/rancher/authenticated/rancher/mirrored-cilium-cilium:v1.17.0",
+			want:  "^https://github.com/cilium/cilium/.github/workflows/build-images-releases.yaml@refs/tags/v",
+		},
+		{
 			image: "rancher/rke2:v0.0.7",
 			want:  "^https://github.com/rancher/rke2/.github/workflows/release.(yml|yaml)@refs/tags/v0.0.7$",
 		},

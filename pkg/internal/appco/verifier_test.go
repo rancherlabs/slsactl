@@ -27,6 +27,8 @@ func TestMatches(t *testing.T) {
 		hasRegistry bool
 	}{
 		{image: "rancher/appco-something", want: true},
+		{image: "rancher/authenticated/rancher/appco-something", want: true},
+		{image: "rancher/authenticated/rancher/rancher"},
 		{image: "dp.apps.rancher.io/bar/fuzz", want: true, hasRegistry: true},
 		{image: "rancher/elemental-operator"},
 		{image: "suse/sles/15.7/foo"},

@@ -37,6 +37,8 @@ func TestMatches(t *testing.T) {
 		{image: "rancher/mirrored-sig-storage-snapshot-controller", want: true},
 		{image: "rancher/mirrored-kube-state-metrics-kube-state-metrics", want: true},
 		{image: "rancher/mirrored-cluster-api-controller", want: true},
+		{image: "rancher/authenticated/rancher/mirrored-cluster-api-controller", want: true},
+		{image: "rancher/authenticated/rancher/rancher"},
 		{image: "registry.k8s.io/bar/fuzz", want: true, hasRegistry: true},
 		{image: "rancher/rancher"},
 		{image: "fuzz/bar"},
