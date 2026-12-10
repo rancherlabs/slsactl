@@ -101,10 +101,12 @@ func TestVerify(t *testing.T) {
 			setup: func(m *upstreamMock) {
 				m.On("Verify", context.TODO(), vcFor(apKey), "rancher/appco-foo").Return(
 					errors.New(`first failure`))
+				m.On("Verify", context.TODO(), vcFor("https://apps.rancher.io/suse-rancher-addons-pubkey.pem"), "rancher/appco-foo").Return(
+					errors.New(`addons failure`))
 				m.On("Verify", context.TODO(), vcFor(storageKey), "rancher/appco-foo").Return(
 					errors.New(`second failure`))
 			},
-			wantErr: errors.New("key " + apKey + ": first failure\nkey " + storageKey + ": second failure"),
+			wantErr: errors.New("key " + apKey + ": first failure\nkey https://apps.rancher.io/suse-rancher-addons-pubkey.pem: addons failure\nkey " + storageKey + ": second failure"),
 		},
 		{
 			name:    "First key success skips second key",
@@ -115,12 +117,14 @@ func TestVerify(t *testing.T) {
 			},
 		},
 		{
-			name:    "Fallback to second key",
+			name:    "Fallback to third key",
 			context: context.TODO(),
 			image:   "dp.apps.rancher.io/containers/longhorn-backing-image-manager:1.12.2-6.1",
 			setup: func(m *upstreamMock) {
 				image := "dp.apps.rancher.io/containers/longhorn-backing-image-manager:1.12.2-6.1"
 				m.On("Verify", context.TODO(), vcFor(apKey), image).Return(
+					errors.New(`no matching signatures`))
+				m.On("Verify", context.TODO(), vcFor("https://apps.rancher.io/suse-rancher-addons-pubkey.pem"), image).Return(
 					errors.New(`no matching signatures`))
 				m.On("Verify", context.TODO(), vcFor(storageKey), image).Return(nil)
 			},
