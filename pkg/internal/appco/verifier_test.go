@@ -59,6 +59,20 @@ func TestMatches(t *testing.T) {
 func TestVerify(t *testing.T) {
 	t.Parallel()
 
+	const (
+		apKey      = "https://apps.rancher.io/ap-pubkey.pem"
+		storageKey = "https://apps.rancher.io/suse-storage-pubkey.pem"
+	)
+	vcFor := func(key string) verify.VerifyCommand {
+		return verify.VerifyCommand{
+			KeyRef:        key,
+			CertRef:       key,
+			RekorURL:      options.DefaultRekorURL,
+			CheckClaims:   true,
+			HashAlgorithm: crypto.SHA256,
+		}
+	}
+
 	tests := []struct {
 		name    string
 		context context.Context //nolint
@@ -77,14 +91,7 @@ func TestVerify(t *testing.T) {
 			context: context.TODO(),
 			image:   "rancher/appco-foo",
 			setup: func(m *upstreamMock) {
-				vc := verify.VerifyCommand{
-					KeyRef:        "https://apps.rancher.io/ap-pubkey.pem",
-					CertRef:       "https://apps.rancher.io/ap-pubkey.pem",
-					RekorURL:      options.DefaultRekorURL,
-					CheckClaims:   true,
-					HashAlgorithm: crypto.SHA256,
-				}
-				m.On("Verify", context.TODO(), vc, "rancher/appco-foo").Return(nil)
+				m.On("Verify", context.TODO(), vcFor(apKey), "rancher/appco-foo").Return(nil)
 			},
 		},
 		{
@@ -92,17 +99,31 @@ func TestVerify(t *testing.T) {
 			context: context.TODO(),
 			image:   "rancher/appco-foo",
 			setup: func(m *upstreamMock) {
-				vc := verify.VerifyCommand{
-					KeyRef:        "https://apps.rancher.io/ap-pubkey.pem",
-					CertRef:       "https://apps.rancher.io/ap-pubkey.pem",
-					RekorURL:      options.DefaultRekorURL,
-					CheckClaims:   true,
-					HashAlgorithm: crypto.SHA256,
-				}
-				m.On("Verify", context.TODO(), vc, "rancher/appco-foo").Return(
-					errors.New(`upstream failure`))
+				m.On("Verify", context.TODO(), vcFor(apKey), "rancher/appco-foo").Return(
+					errors.New(`first failure`))
+				m.On("Verify", context.TODO(), vcFor(storageKey), "rancher/appco-foo").Return(
+					errors.New(`second failure`))
 			},
-			wantErr: errors.New(`upstream failure`),
+			wantErr: errors.New("key " + apKey + ": first failure\nkey " + storageKey + ": second failure"),
+		},
+		{
+			name:    "First key success skips second key",
+			context: context.TODO(),
+			image:   "rancher/appco-foo",
+			setup: func(m *upstreamMock) {
+				m.On("Verify", context.TODO(), vcFor(apKey), "rancher/appco-foo").Return(nil).Once()
+			},
+		},
+		{
+			name:    "Fallback to second key",
+			context: context.TODO(),
+			image:   "dp.apps.rancher.io/containers/longhorn-backing-image-manager:1.12.2-6.1",
+			setup: func(m *upstreamMock) {
+				image := "dp.apps.rancher.io/containers/longhorn-backing-image-manager:1.12.2-6.1"
+				m.On("Verify", context.TODO(), vcFor(apKey), image).Return(
+					errors.New(`no matching signatures`))
+				m.On("Verify", context.TODO(), vcFor(storageKey), image).Return(nil)
+			},
 		},
 	}
 
