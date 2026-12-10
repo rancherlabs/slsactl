@@ -226,6 +226,14 @@ func TestCertificateIdentity(t *testing.T) {
 			image: "rancher/cluster-api-provider-rke2-controlplane:v0.24.3",
 			want:  "^https://github.com/rancher/cluster-api-provider-rke2/.github/workflows/release.(yml|yaml)@refs/tags/v0.24.3$",
 		},
+		{
+			image: "rancher/mirrored-foo-bar:v1.2.3",
+			want:  "^https://github.com/rancher/artifact-mirror/.github/workflows/sign-images.yml@refs/heads/master$",
+		},
+		{
+			image: "rancher/mirrored-cilium-envoy:v1.2.3",
+			want:  "^https://github.com/cilium/proxy/.github/workflows/build-envoy-images-release.yaml@refs/heads/v",
+		},
 	}
 
 	testCertificateIdentities(t, tests)
