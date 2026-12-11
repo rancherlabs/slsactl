@@ -258,6 +258,10 @@ func TestCertificateIdentity(t *testing.T) {
 			image: "rancher/mirrored-cilium-envoy:v1.2.3",
 			want:  "^https://github.com/cilium/proxy/.github/workflows/build-envoy-images-release.yaml@refs/heads/v",
 		},
+		{
+			image: "rancher/local-path-provisioner:v0.0.39",
+			want:  "^https://github.com/rancher/local-path-provisioner/.github/workflows/build.yml@refs/tags/v.*$",
+		},
 	}
 
 	testCertificateIdentities(t, tests)
