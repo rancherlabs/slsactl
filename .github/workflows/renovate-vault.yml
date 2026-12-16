@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   call-workflow:
-    uses: rancher/renovate-config/.github/workflows/renovate-vault.yml@126c4547b8c89aff477a55570651ba809eef71af # v1.0.19
+    uses: rancher/renovate-config/.github/workflows/renovate-vault.yml@ec7c0366a0f50e04c9626dec4c7231037bcb34d0 # v1.0.20
     with:
       logLevel: ${{ inputs.logLevel || 'info' }}
       overrideSchedule: ${{ github.event.inputs.overrideSchedule == 'true' && '{''schedule'':null}' || '' }}
