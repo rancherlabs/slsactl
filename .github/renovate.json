@@ -1,6 +1,7 @@
 {
   "extends": [
-    "github>rancher/renovate-config#release"
+    "github>rancher/renovate-config#release",
+    "github>rancher/renovate-config//automerge#release"
   ],
   "baseBranchPatterns": [
     "main"
