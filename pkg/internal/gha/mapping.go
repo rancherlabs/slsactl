@@ -186,6 +186,74 @@ var (
 			re:       regexp.MustCompile(`^rancher/mirrored-`),
 			identity: "^https://github.com/rancher/artifact-mirror/.github/workflows/sign-images.yml@refs/heads/master$",
 		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/(clickhouse|clickhouse-backup|container-tools|elasticsearch|elasticsearch-exporter|envoy|hadoop|http-header-injector-proxy|http-header-injector-proxy-init|jmx-exporter|kafka|nginx-prometheus-exporter|opentelemetry-target-allocator|promtail|s3proxy|victoria-metrics|vmagent|vmbackup|vmrestore|wait|zookeeper)$`),
+			identity: "^https://github.com/StackVista/docker-images/.github/workflows/build-single-image.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/(hbase-master|hbase-regionserver|stackgraph-console|stackgraph-hbase|tephra-server)$`),
+			identity: "^https://github.com/StackVista/StackGraph/.github/workflows/ci.yml@refs/heads/master$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/(stackstate-correlate|stackstate-kafka-to-es|stackstate-receiver|stackstate-server|stackstate-ui)$`),
+			identity: "^https://github.com/StackVista/stackstate/.github/workflows/_reusable-docker-build.yml@refs/heads/master$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/stackstate-k8s-agent$`),
+			identity: "^https://github.com/StackVista/stackstate-agent/.github/workflows/build-deb.yml@refs/heads/stackstate-[0-9.]+$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/stackstate-k8s-cluster-agent$`),
+			identity: "^https://github.com/StackVista/stackstate-agent/.github/workflows/build-binaries.yml@refs/heads/stackstate-[0-9.]+$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/stackstate-k8s-process-agent$`),
+			identity: "^https://github.com/StackVista/stackstate-process-agent/.github/workflows/ci.yml@refs/heads/master$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/core-stackpacks$`),
+			identity: "^https://github.com/StackVista/core-stackpacks/.github/workflows/stackpacks-ci.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/suse-stackpacks$`),
+			identity: "^https://github.com/StackVista/suse-stackpacks/.github/workflows/stackpacks-ci.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/stackpacks$`),
+			identity: "^https://github.com/StackVista/stackpacks/.github/workflows/stackpacks-ci.yml@refs/heads/master$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/spotlight$`),
+			identity: "^https://github.com/StackVista/stackstate-ailab/.github/workflows/push-scan-spotlight-image.yml@refs/heads/master$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/kafkaup-operator$`),
+			identity: "^https://github.com/StackVista/kafkaup-operator/.github/workflows/kafkaup-operator.yml@refs/tags/.+$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/sts-opentelemetry-collector$`),
+			identity: "^https://github.com/StackVista/sts-opentelemetry-collector/.github/workflows/build.yaml@refs/tags/v.+$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/kubernetes-rbac-agent$`),
+			identity: "^https://github.com/StackVista/kubernetes-rbac-agent/.github/workflows/kubernetes-rbac-agent.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/generic-sidecar-injector$`),
+			identity: "^https://github.com/StackVista/generic-sidecar-injector/.github/workflows/generic-sidecar-injector.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/workload-observer$`),
+			identity: "^https://github.com/StackVista/workload-observer/.github/workflows/workload-observer.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/suse-observability-borg$`),
+			identity: "^https://github.com/StackVista/suse-observability-borg/.github/workflows/ci.yml@refs/heads/main$",
+		},
+		{
+			re:       regexp.MustCompile(`^(suse-observability|stackstate)/suse-observability-mcp$`),
+			identity: "^https://github.com/StackVista/suse-observability-mcp-server/.github/workflows/ci.yml@refs/heads/main$",
+		},
 	}
 
 	// workflowRepository holds the GitHub repository that must start the
@@ -197,6 +265,11 @@ var (
 		"adm-controller/policy-server": "kubewarden/adm-controller",
 		"adm-controller/audit-scanner": "kubewarden/adm-controller",
 		"adm-controller/controller":    "kubewarden/adm-controller",
+
+		"suse-observability/kafkaup-operator":            "StackVista/kafkaup-operator",
+		"stackstate/kafkaup-operator":                    "StackVista/kafkaup-operator",
+		"suse-observability/sts-opentelemetry-collector": "StackVista/sts-opentelemetry-collector",
+		"stackstate/sts-opentelemetry-collector":         "StackVista/sts-opentelemetry-collector",
 	}
 
 	// imageSuffixes holds a mapping between image name and the ref suffixes
@@ -209,5 +282,7 @@ var (
 			"-linux-arm64-suc",
 			"-suc",
 		},
+		"suse-observability/sts-opentelemetry-collector": {"-agent"},
+		"stackstate/sts-opentelemetry-collector":         {"-agent"},
 	}
 )
