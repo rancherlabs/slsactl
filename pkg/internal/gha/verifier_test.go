@@ -335,6 +335,62 @@ func TestHarvesterCertificateIdentities(t *testing.T) {
 	testCertificateIdentities(t, tests)
 }
 
+func TestSUSEObservabilityCertificateIdentities(t *testing.T) {
+	t.Parallel()
+
+	const (
+		dockerImagesIdentity     = "^https://github.com/StackVista/docker-images/.github/workflows/build-single-image.yml@refs/heads/main$"
+		stackGraphIdentity       = "^https://github.com/StackVista/StackGraph/.github/workflows/ci.yml@refs/heads/master$"
+		stackStateIdentity       = "^https://github.com/StackVista/stackstate/.github/workflows/_reusable-docker-build.yml@refs/heads/master$"
+		agentIdentity            = "^https://github.com/StackVista/stackstate-agent/.github/workflows/build-deb.yml@refs/heads/stackstate-[0-9.]+$"
+		clusterAgentIdentity     = "^https://github.com/StackVista/stackstate-agent/.github/workflows/build-binaries.yml@refs/heads/stackstate-[0-9.]+$"
+		processAgentIdentity     = "^https://github.com/StackVista/stackstate-process-agent/.github/workflows/ci.yml@refs/heads/master$"
+		coreStackpacksIdentity   = "^https://github.com/StackVista/core-stackpacks/.github/workflows/stackpacks-ci.yml@refs/heads/main$"
+		suseStackpacksIdentity   = "^https://github.com/StackVista/suse-stackpacks/.github/workflows/stackpacks-ci.yml@refs/heads/main$"
+		stackpacksIdentity       = "^https://github.com/StackVista/stackpacks/.github/workflows/stackpacks-ci.yml@refs/heads/master$"
+		spotlightIdentity        = "^https://github.com/StackVista/stackstate-ailab/.github/workflows/push-scan-spotlight-image.yml@refs/heads/master$"
+		kafkaupOperatorIdentity  = "^https://github.com/StackVista/kafkaup-operator/.github/workflows/kafkaup-operator.yml@refs/tags/.+$"
+		otelCollectorIdentity    = "^https://github.com/StackVista/sts-opentelemetry-collector/.github/workflows/build.yaml@refs/tags/v.+$"
+		rbacAgentIdentity        = "^https://github.com/StackVista/kubernetes-rbac-agent/.github/workflows/kubernetes-rbac-agent.yml@refs/heads/main$"
+		sidecarInjectorIdentity  = "^https://github.com/StackVista/generic-sidecar-injector/.github/workflows/generic-sidecar-injector.yml@refs/heads/main$"
+		workloadObserverIdentity = "^https://github.com/StackVista/workload-observer/.github/workflows/workload-observer.yml@refs/heads/main$"
+		borgIdentity             = "^https://github.com/StackVista/suse-observability-borg/.github/workflows/ci.yml@refs/heads/main$"
+		mcpIdentity              = "^https://github.com/StackVista/suse-observability-mcp-server/.github/workflows/ci.yml@refs/heads/main$"
+	)
+
+	tests := []certificateIdentityTest{
+		{image: "registry.suse.com/suse-observability/clickhouse:26.8.60.11-so1", want: dockerImagesIdentity},
+		{image: "quay.io/stackstate/clickhouse:26.8.60.11-so1", want: dockerImagesIdentity},
+		{image: "registry.rancher.com/suse-observability/zookeeper:3.9.7-so15", want: dockerImagesIdentity},
+		{image: "registry.suse.com/suse-observability/http-header-injector-proxy-init:1.0.0-so15", want: dockerImagesIdentity},
+		{image: "registry.suse.com/suse-observability/hbase-master:2.5-8.4.4", want: stackGraphIdentity},
+		{image: "quay.io/stackstate/tephra-server:2.5-8.4.4", want: stackGraphIdentity},
+		{image: "registry.suse.com/suse-observability/stackstate-server:2.14.0-2.5", want: stackStateIdentity},
+		{image: "quay.io/stackstate/stackstate-ui:2.14.0", want: stackStateIdentity},
+		{image: "registry.suse.com/suse-observability/stackstate-k8s-agent:7db7a834", want: agentIdentity},
+		{image: "registry.suse.com/suse-observability/stackstate-k8s-cluster-agent:7db7a834", want: clusterAgentIdentity},
+		{image: "registry.suse.com/suse-observability/stackstate-k8s-process-agent:6e4283d2", want: processAgentIdentity},
+		{image: "registry.suse.com/suse-observability/core-stackpacks:20261216151554-main-891ca3b", want: coreStackpacksIdentity},
+		{image: "registry.suse.com/suse-observability/suse-stackpacks:platform-20261217051253-main-f8effbe", want: suseStackpacksIdentity},
+		{image: "registry.suse.com/suse-observability/stackpacks:20261216150510-master-a19eecb-2_0-prime-selfhosted", want: stackpacksIdentity},
+		{image: "registry.suse.com/suse-observability/spotlight:5.2.0-snapshot.255", want: spotlightIdentity},
+		{image: "registry.suse.com/suse-observability/kafkaup-operator:0.0.20", want: kafkaupOperatorIdentity},
+		{image: "registry.suse.com/suse-observability/sts-opentelemetry-collector:v0.0.85", want: otelCollectorIdentity},
+		{image: "quay.io/stackstate/sts-opentelemetry-collector:v0.0.90-agent", want: otelCollectorIdentity},
+		{image: "registry.suse.com/suse-observability/kubernetes-rbac-agent:77194729-1199-release", want: rbacAgentIdentity},
+		{image: "registry.suse.com/suse-observability/generic-sidecar-injector:42992faf-1134-release", want: sidecarInjectorIdentity},
+		{image: "registry.suse.com/suse-observability/workload-observer:6e64839e-1174-release", want: workloadObserverIdentity},
+		{image: "registry.suse.com/suse-observability/suse-observability-borg:20261217052558-424ef613", want: borgIdentity},
+		{image: "registry.suse.com/suse-observability/suse-observability-mcp:20261217032418-3b5e230d", want: mcpIdentity},
+		{
+			image: "registry.suse.com/suse-observability/unlisted:1.0.0",
+			want:  "^https://github.com/suse-observability/unlisted/.github/workflows/release.(yml|yaml)@refs/tags/1.0.0$",
+		},
+	}
+
+	testCertificateIdentities(t, tests)
+}
+
 func testCertificateIdentities(t *testing.T, tests []certificateIdentityTest) {
 	t.Helper()
 
@@ -378,6 +434,29 @@ func TestWorkflowPin(t *testing.T) {
 			image:    "ghcr.io/kubewarden/adm-controller/controller:v1.39.0-amd64",
 			wantRepo: "kubewarden/adm-controller",
 			wantRef:  "refs/tags/v1.39.0",
+		},
+		{
+			image:    "registry.suse.com/suse-observability/kafkaup-operator:0.0.20",
+			wantRepo: "StackVista/kafkaup-operator",
+			wantRef:  "refs/tags/0.0.20",
+		},
+		{
+			image:    "quay.io/stackstate/kafkaup-operator:0.0.21",
+			wantRepo: "StackVista/kafkaup-operator",
+			wantRef:  "refs/tags/0.0.21",
+		},
+		{
+			image:    "registry.suse.com/suse-observability/sts-opentelemetry-collector:v0.0.85",
+			wantRepo: "StackVista/sts-opentelemetry-collector",
+			wantRef:  "refs/tags/v0.0.85",
+		},
+		{
+			image:    "quay.io/stackstate/sts-opentelemetry-collector:v0.0.90-agent",
+			wantRepo: "StackVista/sts-opentelemetry-collector",
+			wantRef:  "refs/tags/v0.0.90",
+		},
+		{
+			image: "registry.suse.com/suse-observability/clickhouse:26.8.60.11-so1",
 		},
 		{
 			image: "ghcr.io/kubewarden/policy-server:v1.19.0",
